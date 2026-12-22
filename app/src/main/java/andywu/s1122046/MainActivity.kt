@@ -5,6 +5,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -48,6 +55,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ExamScreen(modifier: Modifier = Modifier) {
+    var promptText by remember { mutableStateOf("上下捲動，點選動物") }
+
     Row(
         modifier = modifier
             .fillMaxSize()
@@ -62,31 +71,49 @@ fun ExamScreen(modifier: Modifier = Modifier) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Text("上下捲動，點選動物")
+            Text(promptText)
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Image(
-                painter = painterResource(id = R.drawable.fish),
-                contentDescription = "fish",
-                modifier = Modifier.size(150.dp)
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.fish),
+                    contentDescription = "fish",
+                    modifier = Modifier
+                        .size(150.dp)
+                        .clickable {
+                            promptText = "請畫出 幸福魚 (fish)"
+                        }
+                )
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            Image(
-                painter = painterResource(id = R.drawable.sheep),
-                contentDescription = "sheep",
-                modifier = Modifier.size(150.dp)
-            )
+                Image(
+                    painter = painterResource(id = R.drawable.sheep),
+                    contentDescription = "sheep",
+                    modifier = Modifier
+                        .size(150.dp)
+                        .clickable {
+                            promptText = "請畫出 喜樂羊 (sheep)"
+                        }
+                )
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            Image(
-                painter = painterResource(id = R.drawable.dove),
-                contentDescription = "dove",
-                modifier = Modifier.size(150.dp)
-            )
+                Image(
+                    painter = painterResource(id = R.drawable.dove),
+                    contentDescription = "dove",
+                    modifier = Modifier
+                        .size(150.dp)
+                        .clickable {
+                            promptText = "請畫出 平安鴿 (dove)"
+                        }
+                )
+            }
         }
 
         Column(

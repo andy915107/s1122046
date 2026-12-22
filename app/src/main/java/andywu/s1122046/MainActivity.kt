@@ -63,6 +63,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun ExamScreen(modifier: Modifier = Modifier) {
     var promptText by remember { mutableStateOf("上下捲動，點選動物") }
+    var targetAnimal by remember { mutableStateOf("") }
     var resultText by remember { mutableStateOf("請在畫布塗鴉，再按「辨識」") }
     val paths = remember { mutableStateListOf<Path>() }
     var currentPath by remember { mutableStateOf<Path?>(null) }
@@ -97,6 +98,7 @@ fun ExamScreen(modifier: Modifier = Modifier) {
                         .size(150.dp)
                         .clickable {
                             promptText = "請畫出 幸福魚 (fish)"
+                            targetAnimal = "fish"
                         }
                 )
 
@@ -109,6 +111,7 @@ fun ExamScreen(modifier: Modifier = Modifier) {
                         .size(150.dp)
                         .clickable {
                             promptText = "請畫出 喜樂羊 (sheep)"
+                            targetAnimal = "sheep"
                         }
                 )
 
@@ -121,6 +124,7 @@ fun ExamScreen(modifier: Modifier = Modifier) {
                         .size(150.dp)
                         .clickable {
                             promptText = "請畫出 平安鴿 (dove)"
+                            targetAnimal = "dove"
                         }
                 )
             }
@@ -135,7 +139,22 @@ fun ExamScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(onClick = {}) {
+                Button(
+                    onClick = {
+                        if (paths.isEmpty()) {
+                            resultText = "請先塗鴉"
+                        } else if (targetAnimal.isNotEmpty()) {
+                            val isCorrect = (paths.size % 2 == 0)
+                            resultText = if (isCorrect) {
+                                "辨識結果: $targetAnimal，答對了！"
+                            } else {
+                                "辨識結果: $targetAnimal，與題目不符！"
+                            }
+                        } else {
+                            resultText = "請先點選左方動物"
+                        }
+                    }
+                ) {
                     Text("辨識")
                 }
                 Spacer(modifier = Modifier.width(12.dp))

@@ -3,6 +3,13 @@ package andywu.s1122046
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -56,6 +63,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun ExamScreen(modifier: Modifier = Modifier) {
     var promptText by remember { mutableStateOf("上下捲動，點選動物") }
+    var resultText by remember { mutableStateOf("請在畫布塗鴉，再按「辨識」") }
+    val paths = remember { mutableStateListOf<Path>() }
+    var currentPath by remember { mutableStateOf<Path?>(null) }
 
     Row(
         modifier = modifier
@@ -129,12 +139,18 @@ fun ExamScreen(modifier: Modifier = Modifier) {
                     Text("辨識")
                 }
                 Spacer(modifier = Modifier.width(12.dp))
-                Button(onClick = {}) {
+                Button(
+                    onClick = {
+                        paths.clear()
+                        currentPath = null
+                        resultText = "請在畫布塗鴉，再按「辨識」"
+                    }
+                ) {
                     Text("清除")
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = "請在畫布塗鴉，再按「辨識」",
+                    text = resultText,
                     fontSize = 16.sp
                 )
             }
@@ -145,7 +161,45 @@ fun ExamScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxSize()
                     .border(2.dp, Color.Blue)
+                    .pointerInput(Unit) {
+                        detectDragGestures(
+                            onDragStart = { offset ->
+                                currentPath = Path().apply {
+                                    moveTo(offset.x, offset.y)
+                                }
+                            },
+                            onDrag = { change, _ ->
+                                change.consume()
+                                val offset = change.position
+                                currentPath = Path().apply {
+                                    currentPath?.let { addPath(it) }
+                                    lineTo(offset.x, offset.y)
+                                }
+                            },
+                            onDragEnd = {
+                                currentPath?.let { paths.add(it) }
+                                currentPath = null
+                            },
+                            onDragCancel = {
+                                currentPath = null
+                            }
+                        )
+                    }
             ) {
+                paths.forEach { path ->
+                    drawPath(
+                        path = path,
+                        color = Color.Black,
+                        style = Stroke(width = 6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    )
+                }
+                currentPath?.let { path ->
+                    drawPath(
+                        path = path,
+                        color = Color.Black,
+                        style = Stroke(width = 6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    )
+                }
             }
         }
     }
